@@ -1,0 +1,72 @@
+### GET posts
+GET http://localhost:3000/api/posts 
+Content-Type: application/json
+
+### GET a post
+GET http://localhost:3000/api/posts/3
+Content-Type: application/json
+
+### Post a post
+POST http://localhost:3000/api/posts
+Content-Type: application/json
+
+{
+    "title": "A title",
+    "body": "A  body ",
+    "urllink": "A  url link the fifth"
+}
+
+### Modify a post
+PUT http://localhost:3000/api/posts/3
+Content-Type: application/json
+
+{
+    "title": "A title",
+    "body": "A  body ",
+    "urllink": "New A  url link updated"
+}
+
+### Delete a post
+DELETE http://localhost:3000/api/posts/3
+
+### Signup
+POST http://localhost:3000/auth/signup
+Content-Type: application/json
+
+{ "email": "email@email.com", "password": "4321" }
+
+### Login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{ "email": "email@email.com", "password": "4321" }
+
+### GET posts
+GET http://localhost:3000/api/posts
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
+
+### Post a post
+POST http://localhost:3000/api/posts
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
+
+{ "body": "My fifth post" }
+
+### GET a post
+GET http://localhost:3000/api/posts/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
+
+### Modify a post
+PUT http://localhost:3000/api/posts/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
+
+{ "body": "Updated body" }
+
+### Delete a post
+DELETE http://localhost:3000/api/posts/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
+
+### Delete all posts
+DELETE http://localhost:3000/api/posts
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiaWF0IjoxNzk2NjcyNjgwfQ.5xGqblLSyilFdGc2WgTdKVuFyV27kCPz7mYjlBQ3vYw
