@@ -1,33 +1,40 @@
 <template>
-  <div>
-    <nav>
-      <router-link to="/">Posts</router-link> |
-      <router-link to="/addpost">Add a Post</router-link> |
-      <router-link to="/signup">Signup</router-link>
-    </nav>
+  <AppHeader />
+  <main>
     <router-view />
-  </div>
+  </main>
+  <AppFooter />
 </template>
 
+<script>
+import AppHeader from './components/AppHeader.vue'
+import AppFooter from './components/AppFooter.vue'
+
+export default {
+  name: 'App',
+  components: { AppHeader, AppFooter }
+}
+</script>
+
 <style>
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  box-sizing: border-box;
 }
 
-nav {
-  padding: 30px;
-}
-
-nav a {
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-nav a.router-link-exact-active {
-  color: #42b983;
+#app > main {
+  flex: 1;
+  padding: 15px 0;
 }
 </style>

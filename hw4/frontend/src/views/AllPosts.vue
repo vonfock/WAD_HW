@@ -1,84 +1,136 @@
 <template>
-  <div class="AllPosts">
-    <div id="post-list">
-    <h1>All Posts</h1>
-      <ul>
-        <div class="item" v-for="post in posts" :key="post.id">
-          <!-- / We are putting an anchor for each post, when we click on it, we will be directed to the specific post view (/apost/) /  -->
-          <a class="singlepost" :href="'/post/' + post.id">
-            <span class="body">{{ post.body }}</span><br />
-            <span class="date">{{ post.date }}</span>
-          </a>
-        </div>
-      </ul>
-    </div>
+  <div class="home">
+    <AppSidebar />
+
+    <section class="center">
+      <button class="btn" @click="logout">Logout</button>
+
+      <router-link
+        v-for="post in posts"
+        :key="post.id"
+        :to="'/post/' + post.id"
+        class="card"
+      >
+        <div class="date">{{ formatDate(post.date) }}</div>
+        <div class="body">{{ post.body }}</div>
+      </router-link>
+
+      <p v-if="posts.length === 0">No posts yet.</p>
+
+      <div class="actions">
+        <button class="btn" @click="$router.push('/addpost')">Add post</button>
+        <button class="btn" @click="deleteAll">Delete all</button>
+      </div>
+    </section>
+
+    <AppSidebar />
   </div>
 </template>
 
-
 <script>
+import AppSidebar from '../components/AppSidebar.vue'
+
 export default {
-  name: "AllPosts",
+  name: 'AllPosts',
+  components: { AppSidebar },
   data() {
     return {
-      posts: [],
-    };
+      posts: []
+    }
   },
   methods: {
-  fetchPosts() {
-  const token = localStorage.getItem('token')
-  fetch('http://localhost:3000/api/posts', {
-    headers: { Authorization: 'Bearer ' + token }
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error('Request failed: ' + response.status)
-      return response.json()
-    })
-    .then((data) => (this.posts = data))
-    .catch((err) => console.log(err.message))
-},
+    fetchPosts() {
+      fetch('http://localhost:3000/api/posts', {
+        headers: { Authorization: 'Bearer ' + this.$store.state.token }
+      })
+        .then((response) => {
+          if (response.status === 401) {
+            this.logout() // token expired or invalid
+            return null
+          }
+          if (!response.ok) throw new Error('Request failed: ' + response.status)
+          return response.json()
+        })
+        .then((data) => {
+          if (data) this.posts = data
+        })
+        .catch((err) => console.log(err.message))
+    },
+    deleteAll() {
+      if (!confirm('Delete all posts?')) return
+      fetch('http://localhost:3000/api/posts', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + this.$store.state.token }
+      })
+        .then((response) => {
+          if (!response.ok) throw new Error('Request failed: ' + response.status)
+          this.posts = []
+        })
+        .catch((err) => console.log(err.message))
+    },
+    logout() {
+      this.$store.dispatch('logout')
+      this.$router.push('/login')
+    },
+    formatDate(date) {
+      return new Date(date).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      })
+    }
   },
   mounted() {
-    // call fetchPosts() when this element (AllPosts) mounts 
-    this.fetchPosts();
-    console.log("mounted");
-  },
-};
+    this.fetchPosts()
+  }
+}
 </script>
 
 <style scoped>
-h1 {
-  font-size: 20px;
+.home {
+  display: flex;
+  gap: 15px;
+  padding: 15px;
+  background: #dcdcdc;
+  border-radius: 5px;
 }
-a {
+
+.center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.card {
+  display: block;
+  padding: 12px 16px;
+  background: #c9c5c5;
+  border-radius: 12px;
+  color: #2c3e50;
   text-decoration: none;
+  text-align: left;
 }
-a:hover {
-  text-decoration: underline;
+
+.card .date {
+  text-align: right;
+  margin-bottom: 15px;
 }
-.item {
-  background: rgb(189, 212, 199);
-  margin-bottom: 5px;
-  padding: 3px 5px;
-  border-radius: 10px;
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
 }
-#post-list {
-  background: #6e8b97;
-  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2);
-  margin-bottom: 30px;
-  padding: 10px 20px;
-  margin: auto;
-  width: 50%;
-  border-radius: 20px;
-}
-#post-list ul {
-  padding: 0;
-}
-#post-list li {
-  display: inline-block;
-  margin-right: 10px;
-  margin-top: 10px;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.7);
+
+.btn {
+  align-self: center;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #7ea6d9;
+  cursor: pointer;
 }
 </style>

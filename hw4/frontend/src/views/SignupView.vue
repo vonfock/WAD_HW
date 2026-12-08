@@ -1,30 +1,33 @@
 <template>
-  <main class="signup">
-
-        <form class="signup-form" novalidate @submit.prevent="validateForm">
-      <label for="email">Email</label>
-      <input
-        id="email"
-        v-model="email"
-        type="email"
-        placeholder="Email"
-        @input="emailTouched = true"
-        required
-      >
+  <main class="auth">
+    <form class="auth-form" novalidate @submit.prevent="validateForm">
+      <div class="row">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          v-model="email"
+          type="email"
+          placeholder="Email"
+          @input="emailTouched = true"
+          required
+        >
+      </div>
 
       <div v-if="emailTouched && emailError" class="validation-errors">
         <p>{{ emailError }}</p>
       </div>
 
-      <label for="password">Password</label>
-      <input
-        id="password"
-        v-model="password"
-        type="password"
-        placeholder="Password"
-        @input="passwordTouched = true"
-        required
-      >
+      <div class="row">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          v-model="password"
+          type="password"
+          placeholder="Password"
+          @input="passwordTouched = true"
+          required
+        >
+      </div>
 
       <div v-if="passwordTouched && passwordErrors.length" class="validation-errors">
         <p>The password is not valid</p>
@@ -34,10 +37,14 @@
           </li>
         </ul>
       </div>
+
       <div v-if="serverError" class="validation-errors">
-        <p>{{ serverError }}</p>  
+        <p>{{ serverError }}</p>
       </div>
-      <button type="submit">Signup</button>
+
+      <div class="buttons">
+        <button type="submit">Signup</button>
+      </div>
     </form>
   </main>
 </template>
@@ -108,7 +115,7 @@ export default {
         this.serverError = data.error
         return
       }
-      localStorage.setItem('token', data.token) // save the JWT
+      this.$store.dispatch('login', data.token) // save the JWT
       this.$router.push('/')                    // go to the home page
     })
     .catch((err) => (this.serverError = err.message))
@@ -121,52 +128,61 @@ export default {
 </script>
 
 <style scoped>
-.signup {
-  min-height: 520px;
+.auth {
+  display: flex;
+  justify-content: center;
+  padding: 20px 10px;
+  background: #c9c5c5;
+  border-radius: 5px;
+}
+
+.auth-form {
+  width: 420px;
+  padding: 20px;
+  background: #e9eee2;
+  border-radius: 12px;
+}
+
+.row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 30px 15px;
-}
-
-.signup-form {
-  width: 360px;
-  display: flex;
-  flex-direction: column;
   gap: 10px;
-  padding: 20px;
-  border: 5px solid #c9c5c5;
-  border-radius: 8px;
-  background: #ffffff;
-  text-align: left;
+  margin-bottom: 12px;
 }
 
-.signup-form label {
-  font-size: 24px;
+.row label {
+  width: 90px;
+  text-align: right;
+  font-size: 18px;
 }
 
-.signup-form input {
+.row input {
+  flex: 1;
   box-sizing: border-box;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #c9c5c5;
-  border-radius: 4px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
 }
 
-.signup-form button {
-  align-self: center;
-  margin-top: 5px;
+.buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons button {
   padding: 7px 16px;
   border: none;
-  border-radius: 4px;
+  border-radius: 12px;
   cursor: pointer;
-  background: #5a79a5;
-  color: #ffffff;
+  background: #7ea6d9;
 }
 
 .validation-errors {
   color: #b00020;
-  font-size: 16px;
+  margin-bottom: 10px;
+  text-align: left;
 }
 
 .validation-errors p {
