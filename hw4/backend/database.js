@@ -8,15 +8,16 @@
 //node-postgres also has built-in support for promises throughout all of its async APIs.
 //Promises allow us to use async/await in node v8.0 and above.
 
+require('dotenv').config();
 const Pool = require('pg').Pool;
 
 // this code will work and a table will be created if you have already created the "testWad" database.
 const pool = new Pool({
-    user: "postgres",
-    password: "par00l!", // Enter your password here
-    database: "testWad", //Try to use the same name for your database
-    host: "localhost",
-    port: "5432"
+    user: process.env.DB_USER || "postgres",
+    password: process.env.DB_PASSWORD, // set in .env (not committed)
+    database: process.env.DB_NAME || "testWad", //Try to use the same name for your database
+    host: process.env.DB_HOST || "localhost",
+    port: process.env.DB_PORT || "5432"
 });
 
 

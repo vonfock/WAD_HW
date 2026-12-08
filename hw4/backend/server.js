@@ -1,10 +1,11 @@
+require('dotenv').config();
 const express = require('express');
 const pool = require('./database');
 const cors = require('cors')
 const port = process.env.PORT || 3000;
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const secret = "arbuus"; // secret key for signing the JWT token
+const secret = process.env.JWT_SECRET; // secret key for signing the JWT token (set in .env)
 
 const app = express();
 
@@ -57,6 +58,7 @@ app.get('/api/posts', authenticate, async(req, res) => {
         res.json(posts.rows);
     } catch (err) {
         console.error(err.message);
+        res.status(500).json({ error: err.message });
     }
 });
 
@@ -72,11 +74,15 @@ app.get('/api/posts/:id', authenticate, async(req, res) => {
             //$1 is mapped to the first element of { id } (which is just the value of id). 
             "SELECT * FROM posttable WHERE id = $1", [id]
         );
+        if (posts.rows.length === 0) {
+            return res.status(404).json({ error: "Post not found" });
+        }
         res.json(posts.rows[0]); // we already know that the row array contains a single element, and here we are trying to access it
         // The res.json() function sends a JSON response. 
         // This method sends a response (with the correct content-type) that is the parameter converted to a JSON string using the JSON.stringify() method.
     } catch (err) {
         console.error(err.message);
+        res.status(500).json({ error: err.message });
     }
 }); 
 
@@ -113,6 +119,10 @@ app.delete('/api/posts', authenticate, async(req, res) => {
 app.post('/auth/signup', async (req, res) => {
     try {
         const { email, password } = req.body;
+        if (!email || !password || typeof email !== 'string' || typeof password !== 'string'
+            || !email.trim() || !password.trim()) {
+            return res.status(400).json({ error: "Email and password are required" });
+        }
         const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
         if (existing.rows.length > 0) {
             return res.status(400).json({ error: "User already exists" });
